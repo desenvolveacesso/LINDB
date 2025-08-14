@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lei de Introdução às Normas do Direito Brasileiro (LINDB)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        /* Estilos CSS para a área do direito */
+        :root {
+            --cor-primaria: #003366; /* Azul Marinho */
+            --cor-secundaria: #333333; /* Cinza Chumbo */
+            --cor-fundo: #f4f4f9; /* Cinza claro */
+            --cor-texto: #333333; /* Cor do texto padrão */
+            --cor-destaque: #e6e6f2; /* Azul claro para fundo de seções */
+            --cor-acento: #007bff; /* Azul vibrante para destaque */
+            --cor-mapa-mental: #dff0f0; /* Fundo do mapa mental */
+            --cor-titulo-questao: #495057; /* Cor do título da questão */
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #ffffff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        header {
+            background-color: var(--cor-primaria);
+            color: #ffffff;
+            text-align: center;
+            padding: 40px 20px;
+            border-radius: 8px 8px 0 0;
+            margin: -20px -20px 20px -20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-style: italic;
+        }
+
+        h2 {
+            color: var(--cor-secundaria);
+            border-bottom: 2px solid var(--cor-primaria);
+            padding-bottom: 5px;
+            margin-top: 40px;
+        }
+        
+        h3 {
+             color: var(--cor-acento);
+             border-bottom: 1px solid var(--cor-destaque);
+             padding-bottom: 5px;
+             margin-top: 20px;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .toc li a {
+            text-decoration: none;
+            color: var(--cor-primaria);
+            font-weight: bold;
+            display: block;
+            padding: 8px 0;
+            transition: color 0.3s;
+        }
+
+        .toc li a:hover {
+            color: var(--cor-acento);
+        }
+
+        .resumo-secao {
+            background-color: var(--cor-destaque);
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .mapa-mental {
+            background-color: var(--cor-mapa-mental);
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        .mapa-mental strong {
+            color: var(--cor-acento);
+            font-size: 1.1em;
+        }
+        
+        .mapa-mental ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+
+        .mapa-mental li {
+            position: relative;
+            margin-bottom: 10px;
+            color: var(--cor-secundaria);
+        }
+
+        .mapa-mental ul ul {
+            border-left: 2px solid var(--cor-primaria);
+            padding-left: 20px;
+        }
+
+        .questoes {
+            background-color: var(--cor-destaque);
+            padding: 20px;
+            border-radius: 5px;
+        }
+        
+        .questao {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            background-color: #fff;
+            transition: transform 0.2s;
+        }
+        
+        .questao:hover {
+            transform: translateY(-3px);
+        }
+
+        .questao p {
+            font-weight: bold;
+            color: var(--cor-titulo-questao);
+            font-size: 1.1em;
+            margin-top: 0;
+        }
+
+        .opcoes label {
+            display: block;
+            margin: 5px 0;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .opcoes label:hover {
+            background-color: #e9e9e9;
+        }
+
+        .opcoes input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        #gabarito-area {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .resposta-correta {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 5px;
+            border-radius: 3px;
+        }
+
+        .resposta-errada {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 5px;
+            border-radius: 3px;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--cor-primaria);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        button:hover:not(:disabled) {
+            background-color: #002244;
+            transform: translateY(-2px);
+        }
+        
+        .cert-button {
+            background-color: #28a745;
+        }
+
+        .cert-button:hover {
+            background-color: #218838;
+        }
+
+        #resultado {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        /* Estilos para o certificado */
+        #certificado-box {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        #certificado-box label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        #certificado-box input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 10px;
+            }
+            header {
+                padding: 20px 10px;
+            }
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Lei de Introdução às Normas do Direito Brasileiro (LINDB)</h1>
+            <p>Resumo, Mapa Mental e Questões</p>
+        </header>
+
+        <section id="resumo-principal">
+            <h2 style="text-align: center; font-family: Verdana, sans-serif; font-size: 1.1em; color: #ff5722;">Responda todas as questões, consiga pontuação acima de 60% e baixe um certificado em PDF</h2>
+            <h2>Resumo da Lei de Introdução às Normas do Direito Brasileiro (LINDB)</h2>
+            <nav class="toc">
+                <h3>Tópicos</h3>
+                <ul>
+                    <li><a href="#conceito">1. Conceito e Função da LINDB</a></li>
+                    <li><a href="#vigencia">2. Vigência, Validade e Eficácia das Normas</a></li>
+                    <li><a href="#interpretacao">3. Interpretação e Integração Normativa</a></li>
+                    <li><a href="#aplicacao-temporal">4. Aplicação de Normas no Tempo</a></li>
+                    <li><a href="#aplicacao-espacial">5. Aplicação de Normas no Espaço</a></li>
+                    <li><a href="#novas-regras">6. Lei n.º 13.655/2018 (Alterações na LINDB)</a></li>
+                </ul>
+            </nav>
+
+            <div class="resumo-secao">
+                <h3 id="conceito">1. Conceito e Função da LINDB</h3>
+                <p>A Lei de Introdução ao Código Civil (Decreto-lei n. 4.657/42), atual Lei de Introdução às Normas do Direito Brasileiro (LINDB), não é parte do Código Civil e se aplica a todos os ramos do direito, sejam eles públicos ou privados. Sua finalidade é disciplinar a aplicação das leis em geral, indicando como interpretá-las e determinando sua vigência e eficácia. É considerada uma "norma de superdireito" ou uma "norma máxima de compreensão do sistema jurídico" que se aplica a todas as leis, garantindo a soberania nacional e a eficácia global do ordenamento. A LINDB também funciona como o Estatuto de Direito Internacional Privado brasileiro.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="vigencia">2. Vigência, Validade e Eficácia das Normas</h3>
+                <p>A **validade** da norma é sua compatibilidade com o sistema jurídico, verificada sob duas óticas: formal, que diz respeito à obediência ao processo legislativo, e material, que se refere à compatibilidade do conteúdo com a Constituição. Já a **vigência** é o período em que a norma tem força vinculante, ou seja, o lapso temporal entre a sua publicação e a sua revogação. A **eficácia**, por sua vez, é a aptidão da norma para produzir efeitos concretos. Ela pode ser social, quando as condições fáticas para seu cumprimento estão presentes, ou técnica, quando as condições normativas estão presentes para sua aplicação.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="interpretacao">3. Interpretação e Integração Normativa</h3>
+                <p>A interpretação é um processo fundamental para revelar o sentido e fixar o alcance de uma norma. Diferente do que se pode pensar, mesmo textos aparentemente claros precisam ser interpretados, pois a interpretação é a própria construção da norma jurídica a partir do texto. Os métodos de interpretação incluem o literal (gramatical), o lógico, o sistemático, o histórico e o teleológico (finalístico). Quando não há lei para ser aplicada, o juiz deve realizar a **integração normativa** usando a analogia, os costumes e os princípios gerais de direito, conforme o art. 4º da LINDB.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="aplicacao-temporal">4. Aplicação de Normas no Tempo</h3>
+                <p>Para uma norma ser aplicável, a regra é que ela esteja vigente. A vigência geralmente começa 45 dias após a publicação, a menos que a lei defina um prazo diferente, período este chamado de <i>vacatio legis</i>. As leis em vigor têm "efeito imediato e geral", mas devem respeitar o ato jurídico perfeito, o direito adquirido e a coisa julgada. Isso concretiza o princípio da **irretroatividade** da lei civil, que visa proteger as relações privadas já consolidadas. O fenômeno da **ultratividade** é uma exceção em que uma norma, mesmo revogada, continua a ser aplicada a fatos ocorridos sob sua vigência. Já a **repristinação**, que é a restauração de uma lei revogada, não é aceita no Brasil, exceto se houver disposição expressa nesse sentido.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="aplicacao-espacial">5. Aplicação de Normas no Espaço</h3>
+                <p>O princípio da **territorialidade** determina que a lei seja aplicada nos limites territoriais do Estado que a editou, em razão da soberania nacional. Contudo, a LINDB adota a territorialidade moderada, permitindo a **extraterritorialidade**, que é a aplicação de leis de outro Estado no território nacional, em certos casos. A LINDB traz critérios específicos para o conflito de leis no espaço, como a aplicação da lei do domicílio da pessoa para questões de família e a lei do país onde o bem está situado para questões patrimoniais. A aplicação de leis, atos ou sentenças estrangeiras, no entanto, não é permitida se ofender a soberania nacional, a ordem pública e os bons costumes.</p>
+            </div>
+
+            <div class="resumo-secao">
+                <h3 id="novas-regras">6. Lei n.º 13.655/2018 (Alterações na LINDB)</h3>
+                <p>A Lei n.º 13.655/2018 adicionou novos artigos à LINDB, buscando restringir a atuação de agentes públicos na esfera administrativa, controladora e judicial. A partir de agora, não se pode decidir com base em "valores jurídicos abstratos" sem considerar as consequências práticas da decisão. O novo diploma também prevê que o agente público responderá pessoalmente por suas decisões em caso de dolo ou "erro grosseiro". Essas alterações têm o objetivo de trazer mais segurança jurídica e previsibilidade, mas também geram críticas sobre a dificuldade de antever todas as consequências de uma decisão e a imprecisão do conceito de "erro grosseiro".</p>
+            </div>
+        </section>
+
+        ---
+
+        <section id="mapa-mental-secao">
+            <h2>Mapa Mental</h2>
+            <div class="mapa-mental">
+                <ul>
+                    <li><strong>Lei de Introdução às Normas do Direito Brasileiro (LINDB)</strong>
+                        <ul>
+                            <li><strong>Função da LINDB</strong>
+                                <ul>
+                                    <li>"Superdireito" que regula todas as leis.</li>
+                                    <li>Disciplina vigência, eficácia e aplicação das leis.</li>
+                                    <li>Estatuto de Direito Internacional Privado.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Vigência, Validade e Eficácia</strong>
+                                <ul>
+                                    <li><strong>Validade:</strong> Compatibilidade com o sistema (formal e material).</li>
+                                    <li><strong>Vigência:</strong> Período em que a norma é obrigatória (ex: <i>vacatio legis</i>).</li>
+                                    <li><strong>Eficácia:</strong> Capacidade de produzir efeitos (social e técnica).</li>
+                                </ul>
+                            </li>
+                            <li><strong>Interpretação e Integração</strong>
+                                <ul>
+                                    <li><strong>Interpretação:</strong> Revela o sentido e alcance da norma.</li>
+                                    <li><strong>Métodos:</strong> Literal, lógico, sistemático, histórico, teleológico.</li>
+                                    <li><strong>Integração:</strong> Usar analogia, costumes e princípios para lacunas.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Aplicação Temporal e Espacial</strong>
+                                <ul>
+                                    <li><strong>Temporal:</strong> Efeito imediato, respeitando ato jurídico perfeito, direito adquirido e coisa julgada.</li>
+                                    <li><strong>Fenômenos:</strong> Ultratividade (exceção), Irretroatividade (regra), Repristinação (não admitida, salvo exceção).</li>
+                                    <li><strong>Espacial:</strong> Princípios de territorialidade e extraterritorialidade.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Alterações pela Lei 13.655/2018</strong>
+                                <ul>
+                                    <li>Restringe a atuação do agente público.</li>
+                                    <li>Exige considerar as consequências práticas da decisão.</li>
+                                    <li>Regula a responsabilidade do agente público em caso de dolo ou erro grosseiro.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        ---
+
+        <section id="questoes-secao">
+            <h2>30 Questões de Múltipla Escolha</h2>
+            <form id="formulario-questoes" class="questoes">
+                <div class="questao" id="q1">
+                    <p>1. Qual era a principal crítica da doutrina à antiga denominação "Lei de Introdução ao Código Civil"?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q1" value="a"> A lei não era integrada ao Código Civil e se aplicava a todos os ramos do direito.</label>
+                        <label><input type="radio" name="q1" value="b"> O Código Civil já possuía uma lei de introdução própria.</label>
+                        <label><input type="radio" name="q1" value="c"> A lei tratava apenas de direito privado.</label>
+                        <label><input type="radio" name="q1" value="d"> A lei era temporária e não deveria ter essa denominação.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q2">
+                    <p>2. A função principal da LINDB é:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q2" value="a"> Revogar leis antigas.</label>
+                        <label><input type="radio" name="q2" value="b"> Criar novas normas de direito civil.</label>
+                        <label><input type="radio" name="q2" value="c"> Disciplinar a aplicação das leis em geral, determinando sua vigência e eficácia.</label>
+                        <label><input type="radio" name="q2" value="d"> Atuar como a Constituição Federal brasileira.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q3">
+                    <p>3. A validade de uma norma pode ser verificada sob duas óticas, quais são elas?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q3" value="a"> Social e técnica.</label>
+                        <label><input type="radio" name="q3" value="b"> Material e temporal.</label>
+                        <label><input type="radio" name="q3" value="c"> Formal e material.</label>
+                        <label><input type="radio" name="q3" value="d"> Jurídica e programática.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q4">
+                    <p>4. O que significa uma norma ter validade formal?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q4" value="a"> Que a norma é compatível com a Constituição em seu conteúdo.</label>
+                        <label><input type="radio" name="q4" value="b"> Que houve observância das normas referentes ao seu processo de criação.</label>
+                        <label><input type="radio" name="q4" value="c"> Que a norma foi aprovada por unanimidade.</label>
+                        <label><input type="radio" name="q4" value="d"> Que ela é aplicável a todos os cidadãos.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q5">
+                    <p>5. O critério puramente temporal que se refere ao período em que a norma tem força vinculante é chamado de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q5" value="a"> Eficácia.</label>
+                        <label><input type="radio" name="q5" value="b"> Vigor.</label>
+                        <label><input type="radio" name="q5" value="c"> Validade.</label>
+                        <label><input type="radio" name="q5" value="d"> Vigência.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q6">
+                    <p>6. Uma norma que estabelece a utilização de um equipamento de segurança inexistente no mercado seria um exemplo de norma sem:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q6" value="a"> Vigência.</label>
+                        <label><input type="radio" name="q6" value="b"> Validade formal.</label>
+                        <label><input type="radio" name="q6" value="c"> Eficácia social.</label>
+                        <label><input type="radio" name="q6" value="d"> Eficácia técnica.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q7">
+                    <p>7. A previsão de “relação de emprego protegida contra despedida arbitrária” contida na CF/88, sem a lei complementar reguladora, é um exemplo de norma de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q7" value="a"> Eficácia plena.</label>
+                        <label><input type="radio" name="q7" value="b"> Eficácia contida.</label>
+                        <label><input type="radio" name="q7" value="c"> Eficácia técnica.</label>
+                        <label><input type="radio" name="q7" value="d"> Eficácia limitada.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q8">
+                    <p>8. Qual a finalidade da interpretação normativa, segundo a doutrina clássica?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q8" value="a"> Alterar a norma para se adequar ao caso concreto.</label>
+                        <label><input type="radio" name="q8" value="b"> Revelar o sentido e fixar o alcance da norma.</label>
+                        <label><input type="radio" name="q8" value="c"> Revogar normas antigas.</label>
+                        <label><input type="radio" name="q8" value="d"> Criar novas leis.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q9">
+                    <p>9. A interpretação que analisa a norma a partir do ordenamento jurídico como um todo é a:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q9" value="a"> Literal.</label>
+                        <label><input type="radio" name="q9" value="b"> Sistemática.</label>
+                        <label><input type="radio" name="q9" value="c"> Histórica.</label>
+                        <label><input type="radio" name="q9" value="d"> Teleológica.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q10">
+                    <p>10. Segundo o art. 4º da LINDB, quando a lei for omissa, o juiz deve decidir de acordo com:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q10" value="a"> A sua opinião pessoal e política.</label>
+                        <label><input type="radio" name="q10" value="b"> A lei estrangeira.</label>
+                        <label><input type="radio" name="q10" value="c"> A analogia, os costumes e os princípios gerais de direito.</label>
+                        <label><input type="radio" name="q10" value="d"> A doutrina e a jurisprudência somente.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q11">
+                    <p>11. O período em que a lei, embora publicada, ainda não entrou em vigor, é chamado de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q11" value="a"> Vigência.</label>
+                        <label><input type="radio" name="q11" value="b"> Vacatio legis.</label>
+                        <label><input type="radio" name="q11" value="c"> Revogação.</label>
+                        <label><input type="radio" name="q11" value="d"> Ultratividade.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q12">
+                    <p>12. Qual é a regra geral para a aplicação da lei civil no tempo?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q12" value="a"> Retroatividade.</label>
+                        <label><input type="radio" name="q12" value="b"> Ultratividade.</label>
+                        <label><input type="radio" name="q12" value="c"> Irretroatividade.</label>
+                        <label><input type="radio" name="q12" value="d"> Vigor imediato.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q13">
+                    <p>13. O que o fenômeno da ultratividade permite?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q13" value="a"> Que uma lei revogada continue a ser aplicada em certos casos.</label>
+                        <label><input type="radio" name="q13" value="b"> Que uma lei nova retroaja para anular leis antigas.</label>
+                        <label><input type="radio" name="q13" value="c"> Que a lei seja aplicada somente após uma decisão judicial.</label>
+                        <label><input type="radio" name="q13" value="d"> Que o juiz crie leis quando houver lacunas.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q14">
+                    <p>14. O que é a repristinação, e ela é aceita no ordenamento jurídico brasileiro?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q14" value="a"> A criação de uma lei nova. Sim, é aceita.</label>
+                        <label><input type="radio" name="q14" value="b"> A restauração de uma lei revogada. Não, salvo exceção expressa.</label>
+                        <label><input type="radio" name="q14" value="c"> A revogação de uma lei por outra. Sim, é a regra.</label>
+                        <label><input type="radio" name="q14" value="d"> A aplicação da lei de outro país. Não, é proibida.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q15">
+                    <p>15. A regra de que a norma deve ser aplicada dentro dos limites territoriais do Estado é o princípio da:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q15" value="a"> Extraterritorialidade.</label>
+                        <label><input type="radio" name="q15" value="b"> Irretroatividade.</label>
+                        <label><input type="radio" name="q15" value="c"> Territorialidade.</label>
+                        <label><input type="radio" name="q15" value="d"> Soberania moderada.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q16">
+                    <p>16. A admissão de aplicabilidade, no território nacional, de leis de outro Estado, é chamada de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q16" value="a"> Repristinação.</label>
+                        <label><input type="radio" name="q16" value="b"> Territorialidade.</label>
+                        <label><input type="radio" name="q16" value="c"> Extraterritorialidade.</label>
+                        <label><input type="radio" name="q16" value="d"> Derrogação.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q17">
+                    <p>17. Para a aplicação de leis estrangeiras no Brasil, qual é a principal limitação imposta pela LINDB?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q17" value="a"> A lei estrangeira só pode ser aplicada se for mais benéfica ao brasileiro.</label>
+                        <label><input type="radio" name="q17" value="b"> A lei estrangeira não pode ofender a soberania nacional, a ordem pública e os bons costumes.</label>
+                        <label><input type="radio" name="q17" value="c"> A lei estrangeira precisa ser homologada pelo Poder Legislativo.</label>
+                        <label><input type="radio" name="q17" value="d"> A aplicação de lei estrangeira é proibida em todas as situações.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q18">
+                    <p>18. A Lei n.º 13.655/2018 incluiu novos artigos na LINDB com o objetivo de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q18" value="a"> Aumentar a liberdade de decisão dos agentes públicos.</label>
+                        <label><input type="radio" name="q18" value="b"> Reduzir a responsabilidade civil dos agentes públicos.</label>
+                        <label><input type="radio" name="q18" value="c"> Restringir o âmbito de atuação interpretativa do agente público, focando nas consequências práticas da decisão.</label>
+                        <label><input type="radio" name="q18" value="d"> Criar novas leis de direito civil e penal.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q19">
+                    <p>19. O que a Lei n.º 13.655/2018 estabelece sobre a responsabilidade do agente público?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q19" value="a"> O agente público é sempre responsável, independentemente da situação.</label>
+                        <label><input type="radio" name="q19" value="b"> O agente público responderá pessoalmente por suas decisões em caso de dolo ou erro grosseiro.</label>
+                        <label><input type="radio" name="q19" value="c"> A responsabilidade do agente público foi totalmente abolida.</label>
+                        <label><input type="radio" name="q19" value="d"> A responsabilidade é sempre do Estado, e nunca do agente.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q20">
+                    <p>20. Qual das opções a seguir é uma regra de revogação de uma lei?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q20" value="a"> A lei posterior revoga a anterior quando expressamente o declare.</label>
+                        <label><input type="radio" name="q20" value="b"> A lei revogada se restaura automaticamente.</label>
+                        <label><input type="radio" name="q20" value="c"> A revogação só pode ser parcial.</label>
+                        <label><input type="radio" name="q20" value="d"> A revogação só ocorre se a lei tiver mais de 10 anos.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q21">
+                    <p>21. Qual dos conceitos se refere à impossibilidade de os sujeitos se subtraírem ao império de uma norma?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q21" value="a"> Vigência.</label>
+                        <label><input type="radio" name="q21" value="b"> Eficácia.</label>
+                        <label><input type="radio" name="q21" value="c"> Vigor.</label>
+                        <label><input type="radio" name="q21" value="d"> Validade.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q22">
+                    <p>22. Uma norma constitucional que estabelece um objetivo do legislador (ex: “O Estado promoverá e incentivará o desenvolvimento científico”) é classificada como de:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q22" value="a"> Função de resguardo.</label>
+                        <label><input type="radio" name="q22" value="b"> Função de bloqueio.</label>
+                        <label><input type="radio" name="q22" value="c"> Função de programa.</label>
+                        <label><input type="radio" name="q22" value="d"> Função de bloqueio e programa, simultaneamente.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q23">
+                    <p>23. O que acontece se uma lei, que não revoga expressamente uma anterior, for com ela incompatível?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q23" value="a"> Ambas as leis continuam em vigor.</label>
+                        <label><input type="radio" name="q23" value="b"> A lei posterior revoga a anterior tacitamente.</label>
+                        <label><input type="radio" name="q23" value="c"> O juiz decide qual das duas aplicar.</label>
+                        <label><input type="radio" name="q23" value="d"> As duas leis perdem a validade.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q24">
+                    <p>24. Segundo a LINDB, no conflito temporal de leis, o que deve ser respeitado?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q24" value="a"> Somente o direito adquirido.</label>
+                        <label><input type="radio" name="q24" value="b"> O ato jurídico perfeito, o direito adquirido e a coisa julgada.</label>
+                        <label><input type="radio" name="q24" value="c"> Apenas a decisão do juiz sobre qual lei é mais justa.</label>
+                        <label><input type="radio" name="q24" value="d"> A lei nova sempre prevalece.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q25">
+                    <p>25. Qual das seguintes regras de revogação está incorreta?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q25" value="a"> Lex superior (norma superior prevalece).</label>
+                        <label><input type="radio" name="q25" value="b"> Lex posterior (norma mais recente prevalece).</label>
+                        <label><input type="radio" name="q25" value="c"> Lex specialis (norma especial revoga a geral).</label>
+                        <label><input type="radio" name="q25" value="d"> Lex irretroativa (a lei não pode retroagir).</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q26">
+                    <p>26. Quando a LINDB determina que a lei do país de domicílio da pessoa deve ser aplicada em questões de capacidade, ela está aplicando a figura do:</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q26" value="a"> Ato jurídico perfeito.</label>
+                        <label><input type="radio" name="q26" value="b"> Estatuto pessoal.</label>
+                        <label><input type="radio" name="q26" value="c"> Território físico.</label>
+                        <label><input type="radio" name="q26" value="d"> Direito intertemporal.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q27">
+                    <p>27. Qual a principal crítica levantada sobre a exigência de que os agentes públicos considerem as "consequências práticas" de uma decisão (Art. 20 da LINDB)?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q27" value="a"> É uma exigência surreal, pois é impossível antever todas as consequências.</label>
+                        <label><input type="radio" name="q27" value="b"> Torna o processo de decisão muito rápido e superficial.</label>
+                        <label><input type="radio" name="q27" value="c"> Aumenta a autonomia e a liberdade do julgador.</label>
+                        <label><input type="radio" name="q27" value="d"> É uma regra puramente formal e sem valor prático.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q28">
+                    <p>28. O que a "Lei de Introdução às Leis" (LINDB) significa ser uma regra de superdireito?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q28" value="a"> Que ela é superior à Constituição Federal.</label>
+                        <label><input type="radio" name="q28" value="b"> Que é uma lei de hierarquia superior às demais, aplicável a todos os ramos do direito.</label>
+                        <label><input type="radio" name="q28" value="c"> Que sua função é ser interpretada por juristas internacionais.</label>
+                        <label><input type="radio" name="q28" value="d"> Que ela é apenas um anexo ao Código Civil.</label>
+                    </div>
+                </div>
+                
+                <div class="questao" id="q29">
+                    <p>29. Se, antes de uma lei entrar em vigor, ocorrer uma nova publicação para correção, qual é o efeito sobre o prazo da <i>vacatio legis</i>?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q29" value="a"> O prazo continua a correr da publicação original.</label>
+                        <label><input type="radio" name="q29" value="b"> O prazo é suspenso por 30 dias.</label>
+                        <label><input type="radio" name="q29" value="c"> O prazo começa a correr da nova publicação.</label>
+                        <label><input type="radio" name="q29" value="d"> A lei entra em vigor imediatamente após a correção.</label>
+                    </div>
+                </div>
+
+                <div class="questao" id="q30">
+                    <p>30. A Lei Complementar n. 95/98 admite a revogação tácita? Por quê?</p>
+                    <div class="opcoes">
+                        <label><input type="radio" name="q30" value="a"> Não, pois exige que a revogação seja sempre expressa.</label>
+                        <label><input type="radio" name="q30" value="b"> Sim, pois o sistema jurídico não pode comportar duas normas incompatíveis.</label>
+                        <label><input type="radio" name="q30" value="c"> Não, pois a revogação tácita foi abolida pela LINDB.</label>
+                        <label><input type="radio" name="q30" value="d"> Sim, mas somente se for autorizada pelo Supremo Tribunal Federal.</label>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-verificar" onclick="calcularResultado()" disabled>Verificar Respostas</button>
+
+                <div id="resultado"></div>
+                
+                <div id="certificado-box">
+                    <label for="nome-usuario">Seu Nome Completo:</label>
+                    <input type="text" id="nome-usuario" placeholder="Digite seu nome para o certificado">
+                    <button type="button" class="cert-button" onclick="gerarCertificado()">Baixar Certificado</button>
+                </div>
+
+                <div id="gabarito-area">
+                    <h3>Gabarito</h3>
+                    <div id="gabarito-lista"></div>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        const gabarito = {
+            q1: "a", q2: "c", q3: "c", q4: "b", q5: "d", q6: "c", q7: "d", q8: "b", q9: "b", q10: "c",
+            q11: "b", q12: "c", q13: "a", q14: "b", q15: "c", q16: "c", q17: "b", q18: "c", q19: "b", q20: "a",
+            q21: "c", q22: "c", q23: "b", q24: "b", q25: "d", q26: "b", q27: "a", q28: "b", q29: "c", q30: "b"
+        };
+        
+        const respostasExtensas = {
+            q1: "A lei não era integrada ao Código Civil e se aplicava a todos os ramos do direito.",
+            q2: "Disciplinar a aplicação das leis em geral, determinando sua vigência e eficácia.",
+            q3: "Formal e material.",
+            q4: "Que houve observância das normas referentes ao seu processo de criação.",
+            q5: "Vigência.",
+            q6: "Eficácia social.",
+            q7: "Eficácia limitada.",
+            q8: "Revelar o sentido e fixar o alcance da norma.",
+            q9: "Sistemática.",
+            q10: "A analogia, os costumes e os princípios gerais de direito.",
+            q11: "Vacatio legis.",
+            q12: "Irretroatividade.",
+            q13: "Que uma lei revogada continue a ser aplicada em certos casos.",
+            q14: "A restauração de uma lei revogada. Não, salvo exceção expressa.",
+            q15: "Territorialidade.",
+            q16: "Extraterritorialidade.",
+            q17: "A lei estrangeira não pode ofender a soberania nacional, a ordem pública e os bons costumes.",
+            q18: "Restringir o âmbito de atuação interpretativa do agente público, focando nas consequências práticas da decisão.",
+            q19: "O agente público responderá pessoalmente por suas decisões em caso de dolo ou erro grosseiro.",
+            q20: "A lei posterior revoga a anterior quando expressamente o declare.",
+            q21: "Vigor.",
+            q22: "Função de programa.",
+            q23: "A lei posterior revoga a anterior tacitamente.",
+            q24: "O ato jurídico perfeito, o direito adquirido e a coisa julgada.",
+            q25: "Lex irretroativa (a lei não pode retroagir).",
+            q26: "Estatuto pessoal.",
+            q27: "É uma exigência surreal, pois é impossível antever todas as consequências.",
+            q28: "Que é uma lei de hierarquia superior às demais, aplicável a todos os ramos do direito.",
+            q29: "O prazo começa a correr da nova publicação.",
+            q30: "Sim, pois o sistema jurídico não pode comportar duas normas incompatíveis."
+        };
+
+        const totalQuestoes = Object.keys(gabarito).length;
+        const btnVerificar = document.getElementById("btn-verificar");
+        const formulario = document.getElementById("formulario-questoes");
+
+        function verificarPreenchimento() {
+            let todasRespondidas = true;
+            for (let i = 1; i <= totalQuestoes; i++) {
+                const nomeQuestao = "q" + i;
+                const respostaSelecionada = document.querySelector(`input[name="${nomeQuestao}"]:checked`);
+                if (!respostaSelecionada) {
+                    todasRespondidas = false;
+                    break;
+                }
+            }
+            btnVerificar.disabled = !todasRespondidas;
+        }
+
+        formulario.addEventListener('change', verificarPreenchimento);
+        document.addEventListener('DOMContentLoaded', verificarPreenchimento);
+        
+        async function calcularResultado() {
+            let todasRespondidas = true;
+            for (let i = 1; i <= totalQuestoes; i++) {
+                const nomeQuestao = "q" + i;
+                const respostaSelecionada = document.querySelector(`input[name="${nomeQuestao}"]:checked`);
+                if (!respostaSelecionada) {
+                    todasRespondidas = false;
+                    break;
+                }
+            }
+            if (!todasRespondidas) {
+                alert("Por favor, responda a todas as questões antes de verificar o resultado.");
+                return;
+            }
+
+            let acertos = 0;
+            const questoes = formulario.querySelectorAll(".questao");
+            const gabaritoLista = document.getElementById("gabarito-lista");
+            gabaritoLista.innerHTML = '';
+            
+            questoes.forEach((questao, index) => {
+                const nomeQuestao = "q" + (index + 1);
+                const respostaCorreta = gabarito[nomeQuestao];
+                const respostaSelecionada = document.querySelector(`input[name="${nomeQuestao}"]:checked`);
+                
+                const opcoes = questao.querySelectorAll('.opcoes label');
+                opcoes.forEach(opcao => {
+                    opcao.style.backgroundColor = '';
+                    opcao.style.color = 'var(--cor-texto)';
+                    opcao.style.fontWeight = 'normal';
+                });
+
+                if (respostaSelecionada) {
+                    if (respostaSelecionada.value === respostaCorreta) {
+                        acertos++;
+                        respostaSelecionada.parentElement.style.backgroundColor = '#d4edda';
+                        respostaSelecionada.parentElement.style.color = '#155724';
+                        respostaSelecionada.parentElement.style.fontWeight = 'bold';
+                    } else {
+                        respostaSelecionada.parentElement.style.backgroundColor = '#f8d7da';
+                        respostaSelecionada.parentElement.style.color = '#721c24';
+                        respostaSelecionada.parentElement.style.fontWeight = 'bold';
+                        
+                        const labelCorreta = document.querySelector(`label input[name="${nomeQuestao}"][value="${respostaCorreta}"]`).parentElement;
+                        labelCorreta.style.backgroundColor = '#d4edda';
+                        labelCorreta.style.color = '#155724';
+                        labelCorreta.style.fontWeight = 'bold';
+                    }
+                }
+                
+                gabaritoLista.innerHTML += `<p><strong>${index + 1}.</strong> Resposta correta: <strong>${respostaCorreta.toUpperCase()}</strong> - ${respostasExtensas[nomeQuestao]}</p>`;
+            });
+
+            const percentualAcertos = (acertos / totalQuestoes) * 100;
+            const resultadoDiv = document.getElementById("resultado");
+            resultadoDiv.innerHTML = `
+                <p>Você acertou <strong>${acertos}</strong> de <strong>${totalQuestoes}</strong> questões.</p>
+                <p>Seu percentual de acertos é de <strong>${percentualAcertos.toFixed(2)}%</strong>.</p>
+            `;
+            document.getElementById("gabarito-area").style.display = "block";
+            
+            if (percentualAcertos >= 60) {
+                document.getElementById("certificado-box").style.display = "block";
+            } else {
+                document.getElementById("certificado-box").style.display = "none";
+            }
+        }
+        
+        async function gerarCertificado() {
+            const nomeUsuario = document.getElementById('nome-usuario').value;
+            if (!nomeUsuario) {
+                alert("Por favor, digite seu nome completo para gerar o certificado.");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'landscape',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            // Adicionando um fundo com cor e borda
+            doc.setFillColor(244, 244, 249);
+            doc.rect(0, 0, 297, 210, 'F');
+            doc.setDrawColor(0, 51, 102); // Cor primária
+            doc.setLineWidth(2);
+            doc.rect(5, 5, 287, 200, 'S');
+
+            // Título do Certificado
+            doc.setFont('times', 'bold');
+            doc.setFontSize(28);
+            doc.setTextColor(0, 51, 102); // Cor primária
+            doc.text('CERTIFICADO', 148.5, 30, { align: 'center' });
+            
+            // Corpo do Certificado
+            doc.setFont('times', 'normal');
+            doc.setFontSize(14);
+            doc.setTextColor(51, 51, 51);
+            doc.text('Certificamos que', 148.5, 50, { align: 'center' });
+            
+            doc.setFont('times', 'bold');
+            doc.setFontSize(22);
+            doc.text(nomeUsuario.toUpperCase(), 148.5, 65, { align: 'center' });
+            
+            doc.setFont('times', 'normal');
+            doc.setFontSize(14);
+            const dataAtual = new Date().toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' });
+            doc.text(`concluiu com êxito o teste de conhecimento sobre`, 148.5, 80, { align: 'center' });
+            
+            doc.setFont('times', 'bolditalic');
+            doc.setFontSize(18);
+            doc.text(`"Lei de Introdução às Normas do Direito Brasileiro (LINDB)"`, 148.5, 90, { align: 'center' });
+            
+            doc.setFont('times', 'normal');
+            doc.setFontSize(14);
+            doc.text(`com aprovação de 5 horas complementares.`, 148.5, 110, { align: 'center' });
+            
+            // Assinaturas e Data
+            doc.setFont('times', 'normal');
+            doc.setFontSize(12);
+            doc.text(`________________________________`, 50, 160);
+            doc.text(`Assinatura do Responsável`, 50, 165);
+            doc.text(`Maceió, ${dataAtual}`, 148.5, 180, { align: 'center' });
+
+            // Salvar o PDF
+            doc.save(`certificado_${nomeUsuario.toLowerCase().replace(/ /g, '_')}.pdf`);
+        }
+    </script>
+</body>
+</html>
